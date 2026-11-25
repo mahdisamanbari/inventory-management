@@ -1,5 +1,5 @@
 import express from "express";
-
+import pool from "./db.js";
 const app = express();
 const PORT = 3000;
 app.use(express.json());
@@ -50,7 +50,7 @@ Object.assign(product, newProduct);
 res.json(product);
 
   });
-
+  
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
