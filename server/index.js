@@ -57,20 +57,26 @@ const products = [
       res.status(500).json({ message: "Failed to delete product" });
     }
   });
-  app.put("/api/products/:id", (req, res) => {
-    const id = Number(req.params.id);
-  
-    const product = products.find(item => item.id === id);
-  
-    if (!product) {
-      return res.status(404).json({ message: "Product not found" });
+  app.put("/api/products/:id", async(req, res) => {
+    try{
+      const id = Number(req.params.id);
+      const { name, price, quantity } = req.body;
+      const result = await pool.query(
+        `UPDATE products
+        SET name = $1, price = $2, quantity = $3
+        WHERE id = $4
+        RETURNING *`,
+        [name , price , quantity , id]
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+      res.json(result.rows[0]);
+
+    }catch(error){
+      console.error(error)
+      res.status(500).json({ message: "Failed to update product" });
     }
-    const newProduct = req.body;
-
-Object.assign(product, newProduct);
-
-res.json(product);
-
   });
   
 app.listen(PORT, () => {

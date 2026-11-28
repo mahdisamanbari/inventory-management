@@ -15,34 +15,29 @@ function Products() {
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
 
-  const handleDelete = async(id) => {
-    try{
-        const response = await fetch(`http://localhost:3000/api/products/${id}` , {
-          method :"DELETE",
-          
-        })
-        if (!response.ok) {
-          throw new Error("Failed to delete product");
-        }
-        if (editingId === id) {
-          setEditingId(null);
-          setName("");
-          setPrice("");
-          setQuantity("");
-          setError("");
-        } 
-        
-        setProducts((prev) => prev.filter((item) => item.id !== id));
-    }catch(error){
+  const handleDelete = async (id) => {
+    try {
+      const response = await fetch(`http://localhost:3000/api/products/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete product");
+      }
+      if (editingId === id) {
+        setEditingId(null);
+        setName("");
+        setPrice("");
+        setQuantity("");
+        setError("");
+      }
+
+      setProducts((prev) => prev.filter((item) => item.id !== id));
+    } catch (error) {
       console.error(error);
       setError("Failed to delete product");
     }
-    
-    
-    
-   
   };
-  const handleSubmit =async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (editingId) {
       saveEditProduct();
@@ -66,7 +61,7 @@ function Products() {
       price: Number(price),
       quantity: Number(quantity),
     };
-    
+
     try {
       const response = await fetch("http://localhost:3000/api/products", {
         method: "POST",
@@ -75,15 +70,15 @@ function Products() {
         },
         body: JSON.stringify(newProduct),
       });
-    
+
       if (!response.ok) {
         throw new Error("Failed to add product");
       }
-    
+
       const data = await response.json();
-    
+
       setProducts((prev) => [...prev, data]);
-    
+
       setError("");
       setName("");
       setPrice("");
@@ -100,8 +95,7 @@ function Products() {
     setPrice(String(item.price));
     setQuantity(String(item.quantity));
   };
-  const saveEditProduct = () => {
-    
+  const saveEditProduct = async () => {
     if (name.trim() === "") {
       setError("Please enter product name");
       return;
@@ -114,23 +108,42 @@ function Products() {
       setError("Quantity cannot be negative or empty");
       return;
     }
-    setProducts((prev) =>
-      prev.map((item) =>
-        item.id === editingId
-          ? {
-              ...item,
-              name: name.trim(),
-              price: Number(price),
-              quantity: Number(quantity),
-            }
-          : item
-      )
-    );
-    setEditingId(null);
-    setName("");
-    setPrice("");
-    setQuantity("");
-    setError("");
+    const updateProduct = {
+      name: name.trim(),
+      price: Number(price),
+      quantity: Number(quantity),
+    };
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/products/${editingId}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updateProduct),
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Failed to update product");
+      }
+      const data = await response.json();
+      setProducts((prev) =>
+        prev.map((item) =>
+          item.id === editingId
+            ? data
+            : item
+        )
+      );
+      setEditingId(null);
+      setName("");
+      setPrice("");
+      setQuantity("");
+      setError("");
+    } catch (error) {
+      console.error(error);
+      setError("Failed to update product");
+    }
   };
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(search.toLowerCase())
