@@ -26,7 +26,7 @@ function Products() {
         setError("");
       } 
   };
-  const handleSubmit = (e) => {
+  const handleSubmit =async (e) => {
     e.preventDefault();
     if (editingId) {
       saveEditProduct();
@@ -46,16 +46,36 @@ function Products() {
     }
 
     const newProduct = {
-      id: Date.now(),
       name: name.trim(),
       price: Number(price),
       quantity: Number(quantity),
     };
-    setProducts((prev) => [...prev, newProduct]);
-    setError("");
-    setName("");
-    setPrice("");
-    setQuantity("");
+    
+    try {
+      const response = await fetch("http://localhost:3000/api/products", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newProduct),
+      });
+    
+      if (!response.ok) {
+        throw new Error("Failed to add product");
+      }
+    
+      const data = await response.json();
+    
+      setProducts((prev) => [...prev, data]);
+    
+      setError("");
+      setName("");
+      setPrice("");
+      setQuantity("");
+    } catch (error) {
+      console.error(error);
+      setError("Failed to add product");
+    }
   };
   const handleEdit = (item) => {
     setError("");
