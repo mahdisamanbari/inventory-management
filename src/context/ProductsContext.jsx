@@ -1,13 +1,21 @@
-import { createContext, useState } from "react";
+import { createContext, useState ,useEffect} from "react";
 
 export const ProductsContext = createContext();
 
 export function ProductsProvider({ children }) {
-  const [products, setProducts] = useState([
-    { id: 1, name: "Laptop", price: 1200, quantity: 8},
-    { id: 2, name: "Mouse", price: 25, quantity: 30  },
-    { id: 3, name: "Keyboard", price: 75, quantity: 0  },
-  ]);
+  const [products, setProducts] = useState([]);
+  useEffect(()=>{
+      fetch("http://localhost:3000/api/products")
+      
+      .then(response =>{
+        if(!response.ok){
+          throw new Error("Failed to fetch products")
+        }
+         return response.json()
+        })
+      .then(data => setProducts(data))
+      .catch(error => console.error(error));
+  },[])
 
   return (
     <ProductsContext.Provider value={{ products, setProducts }}>

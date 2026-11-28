@@ -8,10 +8,16 @@ const products = [
     { id: 2, name: "Mouse", price: 25, quantity: 30 },
     { id: 3, name: "Keyboard", price: 75, quantity: 0 },
   ];
-app.get("/api/products", (req, res) => {
-  
-  
-    res.json(products);
+  app.get("/api/products", async (req, res) => {
+    try{
+      const result = await pool.query("SELECT * FROM products");
+      res.json(result.rows)
+    }catch(error){
+      console.error(error)
+      res.status(500).json({message : "Server error"})
+
+    }
+    
   });
   app.post("/api/products", (req, res) => {
     const newProduct = req.body;
