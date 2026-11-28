@@ -38,20 +38,24 @@ const products = [
       res.status(500).json({ message: "Failed to add product" });
     }
   });
-  app.delete("/api/products/:id", (req, res) => {
-    const id = Number(req.params.id);
+  app.delete("/api/products/:id", async (req, res) => {
+    try {
+      const id = Number(req.params.id);
   
-    const product = products.find(item => item.id === id);
+      const result = await pool.query(
+        "DELETE FROM products WHERE id = $1 RETURNING *",
+        [id]
+      );
   
-    if (!product) {
-      return res.status(404).json({ message: "Product not found" });
+      if (result.rows.length === 0) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+  
+      res.json({ message: "Product deleted successfully" });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Failed to delete product" });
     }
-  
-    const updatedProducts = products.filter(item => item.id !== id);
-  
-    products.splice(0, products.length, ...updatedProducts);
-  
-    res.json({ message: "Product deleted successfully" });
   });
   app.put("/api/products/:id", (req, res) => {
     const id = Number(req.params.id);

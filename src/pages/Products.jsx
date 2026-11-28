@@ -15,16 +15,32 @@ function Products() {
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
 
-  const handleDelete = (id) => {
-    console.log("Deleting ID:", id);
-    setProducts((prev) => prev.filter((item) => item.id !== id));
-    if (editingId === id) {
-        setEditingId(null);
-        setName("");
-        setPrice("");
-        setQuantity("");
-        setError("");
-      } 
+  const handleDelete = async(id) => {
+    try{
+        const response = await fetch(`http://localhost:3000/api/products/${id}` , {
+          method :"DELETE",
+          
+        })
+        if (!response.ok) {
+          throw new Error("Failed to delete product");
+        }
+        if (editingId === id) {
+          setEditingId(null);
+          setName("");
+          setPrice("");
+          setQuantity("");
+          setError("");
+        } 
+        
+        setProducts((prev) => prev.filter((item) => item.id !== id));
+    }catch(error){
+      console.error(error);
+      setError("Failed to delete product");
+    }
+    
+    
+    
+   
   };
   const handleSubmit =async (e) => {
     e.preventDefault();
