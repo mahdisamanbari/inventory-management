@@ -19,13 +19,30 @@ function Orders() {
     }
     return true;
   });
-  const handleStatusChange = (id, newStatus) => {
+  const handleStatusChange =async (id, newStatus) => {
+    try{
+      const response = await fetch(
+        `http://localhost:3000/api/orders/${id}`,{
+      method: "PUT",
+      headers:{
+        "Content-Type" : "application/json"
+      },
+      body:JSON.stringify({status : newStatus})
+    })
+    if(!response.ok){
+      throw new Error("failed to fetch orders")
+    }
+    const data = await response.json()
     setOrders((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, status: newStatus } : item
-      )
-    );
+    prev.map((item) =>
+      item.id === id ? { ...item, status: data.status } : item
+    )
+  );
+    }catch(error){
+      console.error(error)   
+    }   
   };
+
   const pendingCount = orders.filter(
     (order) => order.status === "Pending"
   ).length;

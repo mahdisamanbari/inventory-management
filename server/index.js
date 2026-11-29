@@ -79,6 +79,38 @@ const products = [
     }
   });
   
+  app.get("/api/orders" , async(req , res)=>{
+    try{
+      const result =await pool.query("select * from orders")
+      res.json(result.rows)
+
+    }catch(error){
+      console.error(error)
+      res.status(500).json({message : "Server error"})
+    }
+  })
+  
+  app.put("/api/orders/:id",async(req,res)=>{
+    try{
+      const id = Number(req.params.id)
+      const { status } = req.body;
+      const result = await pool.query(`
+      update orders
+      set status = $1 
+      where id =$2
+      returning *
+      `,
+      [status , id]
+      )
+      if (result.rows.length === 0){
+        return res.status(404).json({message : "Orders not found"})
+      }
+      res.json(result.rows[0]);
+    }catch(error){
+      console.error(error)
+      res.status(500).json({message:"Failed to update orders"})
+    }
+  })
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });

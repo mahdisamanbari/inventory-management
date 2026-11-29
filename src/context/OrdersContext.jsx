@@ -1,35 +1,24 @@
-import { createContext , useState } from "react";
+import { createContext, useEffect, useState } from "react";
 
-export const OrdersContext = createContext()
+export const OrdersContext = createContext();
 
-export function OrdersProvider ({children}){
-    const [orders , setOrders] = useState([
-        {
-          id: 1,
-          customer: "Ali",
-          total: 250,
-          status: "Pending",
-          date: "2026-09-12" 
-        },
-        {
-          id: 2,
-          customer: "Sara",
-          total: 480,
-          status: "Shipped",
-          date: "2026-10-08"
-        },
-        {
-          id: 3,
-          customer: "Reza",
-          total: 120,
-          status: "Delivered",
-          date: "2026-11-15"
-        },
-      ])
-      return(
-         <OrdersContext.Provider value={{orders , setOrders}}>
-                {children}
-         </OrdersContext.Provider>
-      )
-     
+export function OrdersProvider({ children }) {
+  const [orders, setOrders] = useState([]);
+  
+  useEffect(()=>{
+    fetch("http://localhost:3000/api/orders")
+    .then(response =>{
+       if(!response.ok){
+      throw new Error("Failed to fetch orders")
+    }return response.json()
+    })
+    .then(data => setOrders(data))
+    .catch(error => console.error(error))
+   
+  },[])
+  return (
+    <OrdersContext.Provider value={{ orders, setOrders }}>
+      {children}
+    </OrdersContext.Provider>
+  );
 }
