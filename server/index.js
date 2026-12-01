@@ -24,6 +24,15 @@ const products = [
   app.post("/api/products", async (req, res) => {
     try {
       const { name, price, quantity } = req.body;
+      if(!name || name.trim() === ""){
+       return res.status(400).json({message:"name is not valid"})
+      }
+      if(price === undefined || price === null ||!Number.isFinite(Number(price)) || Number(price)<=0 ){
+        return res.status(400).json({message : "price in not valid"})
+      }
+      if(quantity === undefined || quantity === null || Number(quantity)<0 || !Number.isFinite(Number(quantity))||!Number.isInteger(Number(quantity))){
+        return res.status(400).json({message : "quantity in not valid"})
+      }
   
       const result = await pool.query(
         `INSERT INTO products (name, price, quantity)
@@ -61,6 +70,15 @@ const products = [
     try{
       const id = Number(req.params.id);
       const { name, price, quantity } = req.body;
+      if(!name || name.trim() === ""){
+        return res.status(400).json({message:"name is not valid"})
+       }
+       if(price === undefined || price === null ||!Number.isFinite(Number(price)) || Number(price)<=0 ){
+         return res.status(400).json({message : "price in not valid"})
+       }
+       if(quantity === undefined || quantity === null || Number(quantity)<0 || !Number.isFinite(Number(quantity))||!Number.isInteger(Number(quantity))){
+         return res.status(400).json({message : "quantity in not valid"})
+       }
       const result = await pool.query(
         `UPDATE products
         SET name = $1, price = $2, quantity = $3
@@ -94,6 +112,10 @@ const products = [
     try{
       const id = Number(req.params.id)
       const { status } = req.body;
+      const allowedStatuses = ["Pending" ,"Shipped" , "Delivered"]
+      if(!allowedStatuses.includes(status)){
+        return res.status(400).json({message:"status is not valid"})
+      }
       const result = await pool.query(`
       update orders
       set status = $1 

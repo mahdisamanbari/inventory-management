@@ -71,11 +71,11 @@ function Products() {
         body: JSON.stringify(newProduct),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to add product");
-      }
-
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
 
       setProducts((prev) => [...prev, data]);
 
@@ -85,7 +85,7 @@ function Products() {
       setQuantity("");
     } catch (error) {
       console.error(error);
-      setError("Failed to add product");
+      setError(error.message);
     }
   };
   const handleEdit = (item) => {
@@ -124,10 +124,11 @@ function Products() {
           body: JSON.stringify(updateProduct),
         }
       );
-      if (!response.ok) {
-        throw new Error("Failed to update product");
-      }
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
       setProducts((prev) =>
         prev.map((item) =>
           item.id === editingId
@@ -142,7 +143,7 @@ function Products() {
       setError("");
     } catch (error) {
       console.error(error);
-      setError("Failed to update product");
+      setError(error.message);
     }
   };
   const filteredProducts = products.filter((product) =>
