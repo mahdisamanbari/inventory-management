@@ -3,7 +3,7 @@ import { OrdersContext } from "../context/OrdersContext";
 import styles from "./Orders.module.css";
 
 function Orders() {
-  const { orders, setOrders } = useContext(OrdersContext);
+  const { orders, setOrders, error, loading } = useContext(OrdersContext);
   const [newStatus, setNewStatus] = useState("");
   const [edit, setEdit] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
@@ -19,28 +19,27 @@ function Orders() {
     }
     return true;
   });
-  const handleStatusChange =async (id, newStatus) => {
-    try{
-      const response = await fetch(
-        `http://localhost:3000/api/orders/${id}`,{
-      method: "PUT",
-      headers:{
-        "Content-Type" : "application/json"
-      },
-      body:JSON.stringify({status : newStatus})
-    })
-    if(!response.ok){
-      throw new Error("failed to fetch orders")
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      const response = await fetch(`http://localhost:3000/api/orders/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!response.ok) {
+        throw new Error("failed to fetch orders");
+      }
+      const data = await response.json();
+      setOrders((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: data.status } : item
+        )
+      );
+    } catch (error) {
+      console.error(error);
     }
-    const data = await response.json()
-    setOrders((prev) =>
-    prev.map((item) =>
-      item.id === id ? { ...item, status: data.status } : item
-    )
-  );
-    }catch(error){
-      console.error(error)   
-    }   
   };
 
   const pendingCount = orders.filter(
@@ -58,97 +57,109 @@ function Orders() {
         <h1>Orders Management</h1>
         <p>Track and manage customer orders.</p>
       </div>
-      <div className={styles.statusSummary}>
-        <div className={styles.statusCard}>
-          <h3>Pending</h3>
-          <p>{pendingCount}</p>
-        </div>
+      {loading && <p>Loading orders...</p>}
 
-        <div className={styles.statusCard}>
-          <h3>Shipped</h3>
-          <p>{shippedCount}</p>
-        </div>
-
-        <div className={styles.statusCard}>
-          <h3>Delivered</h3>
-          <p>{deliveredCount}</p>
-        </div>
-      </div>
-      <div className={styles.ordersToolbar}>
-        <label htmlFor="statusFilter">Filter by status</label>
-
-        <select
-          id="statusFilter"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="All">All Orders</option>
-          <option value="Pending">Pending</option>
-          <option value="Shipped">Shipped</option>
-          <option value="Delivered">Delivered</option>
-        </select>
-      </div>
-      {edit !== null && (
-  <div className={styles.editStatus}>
-    <div>
-      <label htmlFor="newStatus">New Order Status</label>
-
-      <select
-        id="newStatus"
-        value={newStatus}
-        onChange={(e) => setNewStatus(e.target.value)}
-      >
-        <option value="Pending">Pending</option>
-        <option value="Shipped">Shipped</option>
-        <option value="Delivered">Delivered</option>
-      </select>
-    </div>
-
-    <button
-      onClick={() => {
-        handleStatusChange(edit, newStatus);
-        setEdit(null);
-        setNewStatus("");
-      }}
-    >
-      Save Change
-    </button>
-  </div>
-)}
-      
-
-      <div className={styles.ordersList}>
-        {filterOrders.map((order) => (
-          <div key={order.id} className={styles.orderCard}>
-            <div className={styles.orderInfo}>
-              <h2>{order.customer}</h2>
-              <p>Order ID: {order.id}</p>
-              <h3>${order.total}</h3>
-              <span
-                className={`${styles.orderStatus} ${
-                  order.status === "Pending"
-                    ? styles.pending
-                    : order.status === "Shipped"
-                    ? styles.shipped
-                    : styles.delivered
-                }`}
-              >
-                {order.status}
-              </span>
+      {error && <p className={styles.errorMessage}>{error}</p>}
+      {!loading && !error && (
+        <>
+          <div className={styles.statusSummary}>
+            <div className={styles.statusCard}>
+              <h3>Pending</h3>
+              <p>{pendingCount}</p>
             </div>
 
-            <button
-              className={styles.changeButton}
-              onClick={() => {
-                setEdit(order.id);
-                setNewStatus(order.status);
-              }}
-            >
-              Change Status
-            </button>
+            <div className={styles.statusCard}>
+              <h3>Shipped</h3>
+              <p>{shippedCount}</p>
+            </div>
+
+            <div className={styles.statusCard}>
+              <h3>Delivered</h3>
+              <p>{deliveredCount}</p>
+            </div>
           </div>
-        ))}
-      </div>
+          <div className={styles.ordersToolbar}>
+            <label htmlFor="statusFilter">Filter by status</label>
+
+            <select
+              id="statusFilter"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="All">All Orders</option>
+              <option value="Pending">Pending</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          {edit !== null && (
+            <div className={styles.editStatus}>
+              <div>
+                <label htmlFor="newStatus">New Order Status</label>
+
+                <select
+                  id="newStatus"
+                  value={newStatus}
+                  onChange={(e) => setNewStatus(e.target.value)}
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="Shipped">Shipped</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+
+              <button
+                onClick={() => {
+                  handleStatusChange(edit, newStatus);
+                  setEdit(null);
+                  setNewStatus("");
+                }}
+              >
+                Save Change
+              </button>
+            </div>
+          )}
+
+          <div className={styles.ordersList}>
+            {
+              filterOrders.length === 0 ?(
+                <p>No orderrs found.</p>
+              ) : (
+                filterOrders.map((order) => (
+                  <div key={order.id} className={styles.orderCard}>
+                    <div className={styles.orderInfo}>
+                      <h2>{order.customer}</h2>
+                      <p>Order ID: {order.id}</p>
+                      <h3>${order.total}</h3>
+                      <span
+                        className={`${styles.orderStatus} ${
+                          order.status === "Pending"
+                            ? styles.pending
+                            : order.status === "Shipped"
+                            ? styles.shipped
+                            : styles.delivered
+                        }`}
+                      >
+                        {order.status}
+                      </span>
+                    </div>
+    
+                    <button
+                      className={styles.changeButton}
+                      onClick={() => {
+                        setEdit(order.id);
+                        setNewStatus(order.status);
+                      }}
+                    >
+                      Change Status
+                    </button>
+                  </div>
+                ))
+              )
+            }
+          </div>
+        </>
+      )}
     </div>
   );
 }
