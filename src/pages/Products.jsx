@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import styles from "./Products.module.css";
 
 function Products() {
-  const { products, setProducts } = useContext(ProductsContext);
+  const { products, setProducts ,error:fetchError } = useContext(ProductsContext);
 
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
@@ -28,8 +28,9 @@ function Products() {
         setName("");
         setPrice("");
         setQuantity("");
-        setError("");
+        
       }
+      setError("");
 
       setProducts((prev) => prev.filter((item) => item.id !== id));
     } catch (error) {
@@ -39,6 +40,7 @@ function Products() {
   };
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
     if (editingId) {
       saveEditProduct();
       return;
@@ -129,6 +131,7 @@ function Products() {
       if (!response.ok) {
         throw new Error(data.message);
       }
+      
       setProducts((prev) =>
         prev.map((item) =>
           item.id === editingId
@@ -216,6 +219,7 @@ function Products() {
       )}
 
       {error && <p className={styles.errorMessage}>{error}</p>}
+      {fetchError && <p className={styles.errorMessage}>{fetchError}</p>}
       {stockFilteredProducts.map((product) => (
         <div className={styles.productCard} key={product.id}>
           <div className={styles.productInfo}>

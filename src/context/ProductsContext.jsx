@@ -4,6 +4,7 @@ export const ProductsContext = createContext();
 
 export function ProductsProvider({ children }) {
   const [products, setProducts] = useState([]);
+  const [error, setError] = useState(null);
   useEffect(()=>{
       fetch("http://localhost:3000/api/products")
       
@@ -13,12 +14,18 @@ export function ProductsProvider({ children }) {
         }
          return response.json()
         })
-      .then(data => setProducts(data))
-      .catch(error => console.error(error));
+      .then(data =>{
+        setProducts(data) ;
+        setError(null);
+      })
+      .catch(error => {
+        console.error(error)
+        setError(error.message)
+      });
   },[])
 
   return (
-    <ProductsContext.Provider value={{ products, setProducts }}>
+    <ProductsContext.Provider value={{ products, setProducts , error }}>
       {children}
     </ProductsContext.Provider>
   );
