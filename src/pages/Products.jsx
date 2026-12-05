@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import styles from "./Products.module.css";
 
 function Products() {
-  const { products, setProducts ,error:fetchError } = useContext(ProductsContext);
+  const { products, setProducts ,error:fetchError , loading} = useContext(ProductsContext);
 
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
@@ -214,12 +214,14 @@ function Products() {
           </button>
         </form>
       </div>
-      {!stockFilteredProducts.length && (
+      {loading && <p>Loading products...</p>}
+      {fetchError && <p className={styles.errorMessage}>{fetchError}</p>}
+      {!loading && !fetchError && !stockFilteredProducts.length && (
         <p className={styles.emptyMessage}>No product found</p>
       )}
-
+      
       {error && <p className={styles.errorMessage}>{error}</p>}
-      {fetchError && <p className={styles.errorMessage}>{fetchError}</p>}
+      
       {stockFilteredProducts.map((product) => (
         <div className={styles.productCard} key={product.id}>
           <div className={styles.productInfo}>
