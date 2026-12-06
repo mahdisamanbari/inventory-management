@@ -7,6 +7,7 @@ function Orders() {
   const [newStatus, setNewStatus] = useState("");
   const [edit, setEdit] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
+  const skeletonCards = [1, 2, 3];
   const filterOrders = orders.filter((order) => {
     if (statusFilter === "Delivered") {
       return order.status === "Delivered";
@@ -57,7 +58,31 @@ function Orders() {
         <h1>Orders Management</h1>
         <p>Track and manage customer orders.</p>
       </div>
-      {loading && <p>Loading orders...</p>}
+      {loading && (
+        <>
+          <div className={styles.skeletonSummary}>
+            {skeletonCards.map((item) => (
+              <div key={item} className={styles.skeletonStatusCard}>
+                <div className={styles.skeletonStatusTitle}></div>
+                <div className={styles.skeletonStatusCount}></div>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.skeletonList}>
+            {skeletonCards.map((item) => (
+              <div key={item} className={styles.skeletonCard}>
+                <div className={styles.skeletonInfo}>
+                  <div className={styles.skeletonTitle}></div>
+                  <div className={styles.skeletonText}></div>
+                  <div className={styles.skeletonText}></div>
+                </div>
+                <div className={styles.skeletonButton}></div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {error && <p className={styles.errorMessage}>{error}</p>}
       {!loading && !error && (
@@ -121,42 +146,40 @@ function Orders() {
           )}
 
           <div className={styles.ordersList}>
-            {
-              filterOrders.length === 0 ?(
-                <p>No orderrs found.</p>
-              ) : (
-                filterOrders.map((order) => (
-                  <div key={order.id} className={styles.orderCard}>
-                    <div className={styles.orderInfo}>
-                      <h2>{order.customer}</h2>
-                      <p>Order ID: {order.id}</p>
-                      <h3>${order.total}</h3>
-                      <span
-                        className={`${styles.orderStatus} ${
-                          order.status === "Pending"
-                            ? styles.pending
-                            : order.status === "Shipped"
-                            ? styles.shipped
-                            : styles.delivered
-                        }`}
-                      >
-                        {order.status}
-                      </span>
-                    </div>
-    
-                    <button
-                      className={styles.changeButton}
-                      onClick={() => {
-                        setEdit(order.id);
-                        setNewStatus(order.status);
-                      }}
+            {filterOrders.length === 0 ? (
+              <p>No orderrs found.</p>
+            ) : (
+              filterOrders.map((order) => (
+                <div key={order.id} className={styles.orderCard}>
+                  <div className={styles.orderInfo}>
+                    <h2>{order.customer}</h2>
+                    <p>Order ID: {order.id}</p>
+                    <h3>${order.total}</h3>
+                    <span
+                      className={`${styles.orderStatus} ${
+                        order.status === "Pending"
+                          ? styles.pending
+                          : order.status === "Shipped"
+                          ? styles.shipped
+                          : styles.delivered
+                      }`}
                     >
-                      Change Status
-                    </button>
+                      {order.status}
+                    </span>
                   </div>
-                ))
-              )
-            }
+
+                  <button
+                    className={styles.changeButton}
+                    onClick={() => {
+                      setEdit(order.id);
+                      setNewStatus(order.status);
+                    }}
+                  >
+                    Change Status
+                  </button>
+                </div>
+              ))
+            )}
           </div>
         </>
       )}
