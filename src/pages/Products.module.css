@@ -168,6 +168,46 @@
     margin-bottom: 16px;
     font-size: 14px;
   }
+  .skeletonCard {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #e5e7eb;
+  }
+  
+  .skeletonInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .skeletonTitle,
+  .skeletonText {
+    background: #e5e7eb;
+    border-radius: 6px;
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+  }
+  
+  .skeletonTitle {
+    width: 40%;
+    height: 20px;
+  }
+  
+  .skeletonText {
+    width: 65%;
+    height: 14px;
+  }
+  
+  @keyframes skeletonPulse {
+    0%, 100% {
+      opacity: 1;
+    }
+  
+    50% {
+      opacity: 0.4;
+    }
+  }
   @media (max-width: 600px) {
     .productsToolbar {
         flex-direction: column;

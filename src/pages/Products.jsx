@@ -5,7 +5,12 @@ import { Link } from "react-router-dom";
 import styles from "./Products.module.css";
 
 function Products() {
-  const { products, setProducts ,error:fetchError , loading} = useContext(ProductsContext);
+  const {
+    products,
+    setProducts,
+    error: fetchError,
+    loading,
+  } = useContext(ProductsContext);
 
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
@@ -14,6 +19,7 @@ function Products() {
   const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
+  const skeletonCards = [1, 2, 3];
 
   const handleDelete = async (id) => {
     try {
@@ -28,7 +34,6 @@ function Products() {
         setName("");
         setPrice("");
         setQuantity("");
-        
       }
       setError("");
 
@@ -131,13 +136,9 @@ function Products() {
       if (!response.ok) {
         throw new Error(data.message);
       }
-      
+
       setProducts((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? data
-            : item
-        )
+        prev.map((item) => (item.id === editingId ? data : item))
       );
       setEditingId(null);
       setName("");
@@ -214,14 +215,23 @@ function Products() {
           </button>
         </form>
       </div>
-      {loading && <p>Loading products...</p>}
+      {loading &&
+        skeletonCards.map((item) => (
+          <div key={item} className={styles.skeletonCard}>
+            <div className={styles.skeletonInfo}>
+              <div className={styles.skeletonTitle}></div>
+              <div className={styles.skeletonText}></div>
+              <div className={styles.skeletonText}></div>
+            </div>
+          </div>
+        ))}
       {fetchError && <p className={styles.errorMessage}>{fetchError}</p>}
       {!loading && !fetchError && !stockFilteredProducts.length && (
         <p className={styles.emptyMessage}>No product found</p>
       )}
-      
+
       {error && <p className={styles.errorMessage}>{error}</p>}
-      
+
       {stockFilteredProducts.map((product) => (
         <div className={styles.productCard} key={product.id}>
           <div className={styles.productInfo}>
