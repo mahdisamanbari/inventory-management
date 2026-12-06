@@ -61,3 +61,45 @@
     margin-bottom: 16px;
     font-size: 14px;
   }
+  .skeletonGrid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  
+  .skeletonCard {
+    background-color: #ffffff;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    min-height: 145px;
+  }
+  
+  .skeletonTitle,
+  .skeletonText {
+    background: #e5e7eb;
+    border-radius: 6px;
+    animation: skeletonPulse 1.5s ease-in-out infinite;
+  }
+  
+  .skeletonTitle {
+    width: 65%;
+    height: 20px;
+    margin-bottom: 16px;
+  }
+  
+  .skeletonText {
+    width: 45%;
+    height: 15px;
+  }
+  
+  @keyframes skeletonPulse {
+    0%, 100% {
+      opacity: 1;
+    }
+  
+    50% {
+      opacity: 0.4;
+    }
+  }
