@@ -18,6 +18,7 @@ import {
 } from "recharts";
 import styles from "./Dashboard.module.css";
 function Dashboard() {
+  const skeletonCards = [1, 2, 3, 4];
   const {
     products,
     loading: productsLoading,
@@ -89,7 +90,56 @@ function Dashboard() {
         <h1>Dashboard</h1>
         <p>Welcome back! Here's your store overview.</p>
       </div>
-      {(productsLoading || ordersLoading) && <p>Loading dashboard...</p>}
+      {(productsLoading || ordersLoading) && (
+        <>
+          <div className={styles.skeletonStatsGrid}>
+            {skeletonCards.map((item) => (
+              <div key={item} className={styles.skeletonStatCard}>
+                <div className={styles.skeletonTitle}></div>
+                <div className={styles.skeletonCount}></div>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.skeletonChartsGrid}>
+            {skeletonCards.slice(0, 3).map((item, index) => (
+              <div
+                key={item}
+                className={`${styles.skeletonChartCard} ${
+                  item === 3 ? styles.skeletonChartCardFull : ""
+                }`}
+              >
+                <div className={styles.skeletonTitle}></div>
+                <div className={styles.skeletonChart}></div>
+              </div>
+            ))}
+          </div>
+          <div className={styles.skeletonRecentOrders}>
+            <div className={styles.skeletonTitle}></div>
+
+            <div className={styles.skeletonTable}>
+              {skeletonCards.slice(0, 4).map((item) => (
+                <div key={item} className={styles.skeletonTableRow}>
+                  <div className={styles.skeletonTableCell}></div>
+                  <div className={styles.skeletonTableCell}></div>
+                  <div className={styles.skeletonTableCell}></div>
+                  <div className={styles.skeletonTableCell}></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={styles.skeletonLowStock}>
+            <div className={styles.skeletonTitle}></div>
+
+            {skeletonCards.slice(0, 3).map((item) => (
+              <div key={item} className={styles.skeletonLowStockRow}>
+                <div className={styles.skeletonTableCell}></div>
+                <div className={styles.skeletonStockBadge}></div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
       {ordersError && <p className={styles.errorMessage}>{ordersError}</p>}
       {!productsLoading && !ordersLoading && !ordersError && !productsError && (
         <>
@@ -170,8 +220,11 @@ function Dashboard() {
                     <Tooltip formatter={(value) => [`$${value}`, "Sales"]} />
                     <XAxis
                       dataKey="month"
-                      tick={{ fontSize: 11 }}
+                      tick={{ fontSize: 10 }}
                       interval={0}
+                      angle={-35}
+                      textAnchor="end"
+                      height={60}
                     />
                     <YAxis tickFormatter={(value) => `$${value}`} />
                     <Bar dataKey="sales" fill="#3B82F6" radius={[6, 6, 0, 0]} />
