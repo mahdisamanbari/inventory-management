@@ -7,14 +7,30 @@ const router = express.Router();
 router.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
-        if (!name || !email || !password) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (!name || !name.trim() || !email ||!password) {
             return res.status(400).json({
                 message: "All fields are required",
             });
         }
+        if(password.length<8){
+            return res.status(400).json({
+                message:"password is not valid"
+            })
+
+          }
+        const normalizedEmail = email.trim().toLowerCase();
+        const finallName = name.trim()
+        if (!emailRegex.test(normalizedEmail)) {
+            return res.status(400).json({
+              message: "Email is not valid",
+            });
+          }
+          
         const existingUser = await pool.query(
             "SELECT * FROM users WHERE email = $1",
-            [email]
+            [normalizedEmail]
         );
 
         if (existingUser.rows.length > 0) {
@@ -27,7 +43,7 @@ router.post("/register", async (req, res) => {
             `INSERT INTO users (name, email, password)
          VALUES ($1, $2, $3)
          RETURNING id, name, email, role`,
-            [name, email, hashedPassword]
+            [finallName, normalizedEmail, hashedPassword]
         );
         res.status(201).json({
             message: "User registered successfully",
@@ -35,22 +51,36 @@ router.post("/register", async (req, res) => {
         });
     } catch (error) {
         console.error(error);
+        if(error.code === "23505"){
+           return res.status(409).json({
+                message: "Email already exists",
+              });
+        }
         res.status(500).json({
             message: "Registration failed",
         })
+        
     }
 });
 router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!email || !password) {
             return res.status(400).json({
                 message: "Email and password are required",
             });
         }
+        const normalizedEmail = email.trim().toLowerCase();
+       
+        if (!emailRegex.test(normalizedEmail)) {
+            return res.status(400).json({
+              message: "Email is not valid",
+            });
+          }
         const result = await pool.query(
             "SELECT * FROM users WHERE email = $1",
-            [email]
+            [normalizedEmail]
         );
         if (result.rows.length === 0) {
             return res.status(401).json({
