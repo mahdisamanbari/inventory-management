@@ -1,35 +1,46 @@
-import { createContext, useState ,useEffect} from "react";
+import { createContext, useState, useEffect, useContext } from "react";
 
+import { AuthContext } from "./AuthContext";
 export const ProductsContext = createContext();
 
 export function ProductsProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  useEffect(()=>{
-      fetch("http://localhost:3000/api/products")
-      
-      .then(response =>{
-        if(!response.ok){
-          throw new Error("Failed to fetch products")
+  const { token } = useContext(AuthContext);
+  useEffect(() => {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    fetch("http://localhost:3000/api/products", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch products");
         }
-         return response.json()
-        })
-      .then(data =>{
-        setProducts(data) ;
+        return response.json();
+      })
+      .then((data) => {
+        setProducts(data);
         setError(null);
       })
-      .catch(error => {
-        console.error(error)
-        setError(error.message)
+      .catch((error) => {
+        console.error(error);
+        setError(error.message);
       })
-      .finally(()=>{
-        setLoading(false)
+      .finally(() => {
+        setLoading(false);
       });
-  },[]);
+  }, [token]);
 
   return (
-    <ProductsContext.Provider value={{ products, setProducts , error , loading }}>
+    <ProductsContext.Provider value={{ products, setProducts, error, loading }}>
       {children}
     </ProductsContext.Provider>
   );

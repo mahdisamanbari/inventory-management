@@ -3,6 +3,7 @@ import { ProductsContext } from "../context/ProductsContext";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "./Products.module.css";
+import { AuthContext } from "../context/AuthContext";
 
 function Products() {
   const {
@@ -20,11 +21,16 @@ function Products() {
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
   const skeletonCards = [1, 2, 3];
+  const { token, user } = useContext(AuthContext);
 
   const handleDelete = async (id) => {
     try {
       const response = await fetch(`http://localhost:3000/api/products/${id}`, {
         method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
       });
       if (!response.ok) {
         throw new Error("Failed to delete product");
@@ -74,6 +80,7 @@ function Products() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(newProduct),
       });
@@ -127,6 +134,7 @@ function Products() {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(updateProduct),
         }
@@ -188,33 +196,36 @@ function Products() {
           <option value="out-of-stock">Out of Stock</option>
         </select>
       </div>
-      <div className={styles.formCard}>
-        <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Product name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+      {user?.role === "Admin" && (
+        <div className={styles.formCard}>
+          <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
+          <form onSubmit={handleSubmit}>
+            <input
+              type="text"
+              placeholder="Product name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
 
-          <input
-            type="number"
-            placeholder="Product price"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-          />
-          <input
-            type="number"
-            placeholder="Product quantity"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-          />
-          <button type="submit">
-            {editingId ? "Edit Product" : "Add Product"}
-          </button>
-        </form>
-      </div>
+            <input
+              type="number"
+              placeholder="Product price"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+            />
+            <input
+              type="number"
+              placeholder="Product quantity"
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+            <button type="submit">
+              {editingId ? "Edit Product" : "Add Product"}
+            </button>
+          </form>
+        </div>
+      )}
+
       {loading &&
         skeletonCards.map((item) => (
           <div key={item} className={styles.skeletonCard}>
@@ -241,9 +252,13 @@ function Products() {
           </div>
 
           <div className={styles.productActions}>
-            <button onClick={() => handleDelete(product.id)}>Delete</button>
+            {user?.role === "Admin" && (
+              <>
+                <button onClick={() => handleDelete(product.id)}>Delete</button>
 
-            <button onClick={() => handleEdit(product)}>Edit</button>
+                <button onClick={() => handleEdit(product)}>Edit</button>
+              </>
+            )}
 
             <Link to={`/products/${product.id}`}>View Details</Link>
           </div>

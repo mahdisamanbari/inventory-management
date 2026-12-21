@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { OrdersContext } from "../context/OrdersContext";
 import styles from "./Orders.module.css";
+import { AuthContext } from "../context/AuthContext";
 
 function Orders() {
   const { orders, setOrders, error, loading } = useContext(OrdersContext);
@@ -8,6 +9,7 @@ function Orders() {
   const [edit, setEdit] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
   const skeletonCards = [1, 2, 3];
+  const { token } = useContext(AuthContext);
   const filterOrders = orders.filter((order) => {
     if (statusFilter === "Delivered") {
       return order.status === "Delivered";
@@ -26,13 +28,15 @@ function Orders() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!response.ok) {
-        throw new Error("failed to fetch orders");
-      }
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update order");
+      }
       setOrders((prev) =>
         prev.map((item) =>
           item.id === id ? { ...item, status: data.status } : item
