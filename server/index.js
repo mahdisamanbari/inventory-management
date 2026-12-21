@@ -8,11 +8,7 @@ const PORT = 3000;
 app.use(express.json());
 app.use(cors());
 app.use("/api/auth", authRoutes);
-const products = [
-  { id: 1, name: "Laptop", price: 1200, quantity: 8 },
-  { id: 2, name: "Mouse", price: 25, quantity: 30 },
-  { id: 3, name: "Keyboard", price: 75, quantity: 0 },
-];
+
 app.get("/api/products", authMiddleware, async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM products");
@@ -60,6 +56,11 @@ app.delete(
   async (req, res) => {
     try {
       const id = Number(req.params.id);
+      if( !Number.isInteger(id) || id <= 0){
+        return res.status(400).json({
+          message: "Invalid product ID",
+        });
+      }
 
       const result = await pool.query(
         "DELETE FROM products WHERE id = $1 RETURNING *",
@@ -83,6 +84,11 @@ app.put(
   async (req, res) => {
     try {
       const id = Number(req.params.id);
+      if( !Number.isInteger(id) || id <= 0){
+        return res.status(400).json({
+          message: "Invalid product ID",
+        });
+      }
       const { name, price, quantity } = req.body;
       if (!name || name.trim() === "") {
         return res.status(400).json({ message: "name is not valid" })
@@ -125,6 +131,11 @@ app.get("/api/orders",authMiddleware , async (req, res) => {
 app.put("/api/orders/:id",authMiddleware , async (req, res) => {
   try {
     const id = Number(req.params.id)
+    if( !Number.isInteger(id) || id <= 0){
+      return res.status(400).json({
+        message: "Invalid order ID",
+      });
+    }
     const { status } = req.body;
     const allowedStatuses = ["Pending", "Shipped", "Delivered"]
     if (!allowedStatuses.includes(status)) {
