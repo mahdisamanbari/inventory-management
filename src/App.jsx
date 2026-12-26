@@ -13,6 +13,7 @@ import Orders from "./pages/Orders";
 import { OrdersProvider } from "./context/OrdersContext";
 import Sidebar from "./components/Sidebar";
 import Register from "./pages/Register";
+import Header from "./components/Header";
 function App() {
   const { user } = useContext(AuthContext);
 
@@ -24,6 +25,7 @@ function App() {
         </div>
       )}
       <main className="main">
+      {user && <Header />}
         <ProductsProvider>
           <OrdersProvider>
             <Routes>

@@ -39,6 +39,7 @@
   .menuToggle {
     display: none;
   }
+  
   @media (max-width: 768px) {
     .sidebarContainer {
       gap: 0;
@@ -88,7 +89,7 @@
       cursor: pointer;
       padding: 5px;
     }
-   
+    
   
     
   }

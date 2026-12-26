@@ -9,6 +9,7 @@ import {
   MdWarehouse,
   MdShoppingCart,
 } from "react-icons/md";
+
 import { useState } from "react";
 
 function Sidebar() {
@@ -16,10 +17,7 @@ function Sidebar() {
   const { logout } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
-  };
+ 
   return (
     <div className={styles.sidebarContainer}>
       <div className={styles.sidebarHeader}>
@@ -69,7 +67,7 @@ function Sidebar() {
           Inventory
         </NavLink>
       </nav>
-      <button onClick={handleLogout}>Logout</button>
+      
     </div>
   );
 }
