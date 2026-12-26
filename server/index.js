@@ -26,8 +26,11 @@ app.post("/api/products",
   async (req, res) => {
     try {
       const { name, price, quantity } = req.body;
-      if (!name || name.trim() === "") {
+      if (typeof name !== "string" || name.trim() === "") {
         return res.status(400).json({ message: "name is not valid" })
+      }
+      if (name.trim().length > 100) {
+        return res.status(400).json({ message: "Product name is too long" });
       }
       if (price === undefined || price === null || !Number.isFinite(Number(price)) || Number(price) <= 0) {
         return res.status(400).json({ message: "price in not valid" })
@@ -40,7 +43,7 @@ app.post("/api/products",
         `INSERT INTO products (name, price, quantity)
          VALUES ($1, $2, $3)
          RETURNING *`,
-        [name, price, quantity]
+        [name.trim(), price, quantity]
       );
 
       res.status(201).json(result.rows[0]);
@@ -90,8 +93,11 @@ app.put(
         });
       }
       const { name, price, quantity } = req.body;
-      if (!name || name.trim() === "") {
+      if (typeof name !== "string" || name.trim() === "") {
         return res.status(400).json({ message: "name is not valid" })
+      }
+      if (name.trim().length > 100) {
+        return res.status(400).json({ message: "Product name is too long" });
       }
       if (price === undefined || price === null || !Number.isFinite(Number(price)) || Number(price) <= 0) {
         return res.status(400).json({ message: "price in not valid" })
@@ -104,7 +110,7 @@ app.put(
         SET name = $1, price = $2, quantity = $3
         WHERE id = $4
         RETURNING *`,
-        [name, price, quantity, id]
+        [name.trim(), price, quantity, id]
       );
       if (result.rows.length === 0) {
         return res.status(404).json({ message: "Product not found" });
@@ -138,7 +144,7 @@ app.put("/api/orders/:id",authMiddleware , async (req, res) => {
     }
     const { status } = req.body;
     const allowedStatuses = ["Pending", "Shipped", "Delivered"]
-    if (!allowedStatuses.includes(status)) {
+    if (typeof status !== "string" || !allowedStatuses.includes(status)) {
       return res.status(400).json({ message: "status is not valid" })
     }
     const result = await pool.query(`
