@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import styles from "./Products.module.css";
 import { AuthContext } from "../context/AuthContext";
-
+const API_URL = import.meta.env.VITE_API_URL;
 function Products() {
   const {
     products,
@@ -25,7 +25,7 @@ function Products() {
 
   const handleDelete = async (id) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/products/${id}`, {
+      const response = await fetch(`${API_URL}/api/products/${id}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -76,7 +76,7 @@ function Products() {
     };
 
     try {
-      const response = await fetch("http://localhost:3000/api/products", {
+      const response = await fetch(`${API_URL}/api/products`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -129,7 +129,7 @@ function Products() {
     };
     try {
       const response = await fetch(
-        `http://localhost:3000/api/products/${editingId}`,
+        `${API_URL}/api/products/${editingId}`,
         {
           method: "PUT",
           headers: {

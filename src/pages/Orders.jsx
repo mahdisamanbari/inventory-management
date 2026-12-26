@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { OrdersContext } from "../context/OrdersContext";
 import styles from "./Orders.module.css";
 import { AuthContext } from "../context/AuthContext";
-
+const API_URL = import.meta.env.VITE_API_URL;
 function Orders() {
   const { orders, setOrders, error, loading } = useContext(OrdersContext);
   const [newStatus, setNewStatus] = useState("");
@@ -24,7 +24,7 @@ function Orders() {
   });
   const handleStatusChange = async (id, newStatus) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/orders/${id}`, {
+      const response = await fetch(`${API_URL}/api/orders/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

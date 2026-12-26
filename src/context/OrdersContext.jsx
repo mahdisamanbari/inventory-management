@@ -2,7 +2,7 @@ import { createContext, useState, useEffect, useContext } from "react";
 
 import { AuthContext } from "./AuthContext";
 export const OrdersContext = createContext();
-
+const API_URL = import.meta.env.VITE_API_URL;
 export function OrdersProvider({ children }) {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState(null);
@@ -16,7 +16,7 @@ export function OrdersProvider({ children }) {
     }
     setLoading(true);
     setError(null);
-    fetch("http://localhost:3000/api/orders", {
+    fetch(`${API_URL}/api/orders`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },

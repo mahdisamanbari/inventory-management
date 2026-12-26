@@ -3,6 +3,7 @@ import { useNavigate , Link } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 import styles from "./Login.module.css";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+const API_URL = import.meta.env.VITE_API_URL;
 const Login = () => {
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -18,7 +19,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
