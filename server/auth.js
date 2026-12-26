@@ -8,26 +8,35 @@ router.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        
-        if (!name || !name.trim() || !email ||!password) {
+
+        if (!name || typeof name !== "string" || !name.trim() || typeof email !== "string" || !email || !email.trim() || typeof password !== "string" || !password) {
             return res.status(400).json({
                 message: "All fields are required",
             });
         }
-        if(password.length<8){
+        if (name.trim().length > 100) {
+            return res.status(400).json({ message: "your name is too long" });
+        }
+        if (email.trim().length > 255) {
+            return res.status(400).json({ message: "your email is too long" });
+        }
+        if (Buffer.byteLength(password, "utf8") > 72) {
+            return res.status(400).json({ message: "your password is too long" });
+        }
+        if (password.length < 8) {
             return res.status(400).json({
-                message:"password is not valid"
+                message: "password is not valid"
             })
 
-          }
+        }
         const normalizedEmail = email.trim().toLowerCase();
         const finallName = name.trim()
         if (!emailRegex.test(normalizedEmail)) {
             return res.status(400).json({
-              message: "Email is not valid",
+                message: "Email is not valid",
             });
-          }
-          
+        }
+
         const existingUser = await pool.query(
             "SELECT * FROM users WHERE email = $1",
             [normalizedEmail]
@@ -51,33 +60,40 @@ router.post("/register", async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        if(error.code === "23505"){
-           return res.status(409).json({
+        if (error.code === "23505") {
+            return res.status(409).json({
                 message: "Email already exists",
-              });
+            });
         }
         res.status(500).json({
             message: "Registration failed",
         })
-        
+
     }
 });
 router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!email || !password) {
+        if (!email || typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
             return res.status(400).json({
                 message: "Email and password are required",
             });
         }
+        if (email.trim().length > 255) {
+            return res.status(400).json({ message: "your email is too long" });
+        }
+        if (Buffer.byteLength(password, "utf8") > 72) {
+            return res.status(400).json({ message: "your password is too long" });
+        }
+
         const normalizedEmail = email.trim().toLowerCase();
-       
+
         if (!emailRegex.test(normalizedEmail)) {
             return res.status(400).json({
-              message: "Email is not valid",
+                message: "Email is not valid",
             });
-          }
+        }
         const result = await pool.query(
             "SELECT * FROM users WHERE email = $1",
             [normalizedEmail]

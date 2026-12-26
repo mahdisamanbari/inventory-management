@@ -4,7 +4,7 @@ import dotenv from "dotenv";
 dotenv.config();
 const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
-    if (!allowedRoles.includes(req.user.role)) {
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         message: "Forbidden: insufficient permissions",
       });
@@ -22,6 +22,11 @@ const authMiddleware = (req, res, next) => {
       }
       const token = authHeader.split(" ")[1];
       try {
+        if (!process.env.JWT_SECRET) {
+          return res.status(500).json({
+            message: "Server configuration error",
+          });
+        }
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         req.user = decoded;
         next();
